@@ -172,8 +172,7 @@ module load_queue #(
 						tail <= tail + 1;
 					end
 
-					// set the signals for the load fired this cycle (if
-					// one was fired)
+					// set the signals for the load fired this cycle (if one was fired)
 					if (ldq_valid[i] && load_fired && i[LDQ_INDEX_WIDTH-1:0] == load_fired_index) begin
 						if (load_fired_sleep) begin
 							ldq_executed[i] <= 0;

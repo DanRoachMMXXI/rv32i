@@ -110,9 +110,6 @@ module store_queue #(parameter XLEN=32, parameter ROB_TAG_WIDTH, parameter STQ_S
 						// it in the queue
 						// no need for a conditional since data_valid will
 						// reflect if the data was avilable
-						// TODO: ENSURE THAT THIS PICKS UP THE VALUE ON THE
-						// CDB THIS CYCLE JUST LIKE THE RESERVATION STATIONS
-						// DO.
 						stq_data[i] <= store_data_in;
 						stq_data_valid[i] <= store_data_in_valid;
 						stq_data_producer_rob_tag[i] <= store_data_producer_rob_tag_in;

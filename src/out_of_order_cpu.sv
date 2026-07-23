@@ -866,7 +866,7 @@ module cpu #(
 
 		.store_data(IR_v2),
 		.store_data_valid(!IR_q2_valid),
-		.data_producer_rob_tag_in(IR_q2),
+		.store_data_producer_rob_tag_in(IR_q2),
 		.agu_address_valid(address_bus_valid),
 		.agu_address_data(address_bus_data),
 		.agu_address_rob_tag(address_bus_tag),

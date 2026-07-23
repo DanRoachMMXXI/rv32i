@@ -2,7 +2,7 @@
 - The Load/Store Unit of this microarchitecture was heavily influenced by the design of the [Berkeley
   Out-of-Order Machine (BOOM)](https://docs.boom-core.org/en/latest/sections/load-store-unit.html),
   as many fine-grain details are not covered in the Hennessy and Patterson book from which I've
-  studied Computer Architecture or my university's course curriculae.
+  studied Computer Architecture or my university's course curricula.
 # load\_queue
 - The load queue is a circular buffer which stores data tracking all in-flight load operations.
 - The `load_queue` stores the following data for each entry:

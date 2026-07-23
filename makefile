@@ -238,7 +238,7 @@ ooo_cpu ooocpu:
 	$(VERILATOR) --top-module cpu src/frontend/*.sv src/backend/*.sv src/backend/*/*.sv src/out_of_order_cpu.sv src/common/*.sv
 
 testooo:
-	$(VERILATOR) --top-module test_ooo_cpu src/frontend/*.sv test/out_of_order/cpu.sv src/backend/*.sv src/backend/*/*.sv src/out_of_order_cpu.sv src/common/*.sv
+	$(VERILATOR) --top-module test_ooo_cpu src/frontend/*.sv test/backend/cpu.sv src/backend/*.sv src/backend/*/*.sv src/out_of_order_cpu.sv src/common/*.sv
 
 cache:
 	$(VERILATOR) --top-module test_cache test/cache/level_one_cache.sv src/common/fixed_priority_arbiter.sv src/common/lsb_priority_encoder.sv src/cache/*.sv

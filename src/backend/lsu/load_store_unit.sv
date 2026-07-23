@@ -186,7 +186,9 @@ module load_store_unit #(
 	// load_fired_ldq_index - LDQ index of the load being fired this cycle
 	// produced by: lsu_control
 	// consumed by: load_queue, load_store_dep_checker
-	logic [LDQ_TAG_WIDTH-1:0] load_fired_ldq_tag;
+	logic [LDQ_TAG_WIDTH-1:0]	load_fired_ldq_tag;
+	logic [$clog2(LDQ_SIZE)-1:0]	load_fired_ldq_index;	// only the index bits of the tag
+	assign load_fired_ldq_index = load_fired_ldq_tag[$clog2(LDQ_SIZE)-1:0];
 
 	// load_fired_sleep - is the currently fired load being put to sleep?
 	// load_fired_sleep_rob_tag - the ROB tag for the store that put this
@@ -203,6 +205,8 @@ module load_store_unit #(
 	// consumed by: load_queue
 	logic				forward;
 	logic [STQ_TAG_WIDTH-1:0]	stq_forward_tag;
+	logic [$clog2(STQ_SIZE)-1:0]	stq_forward_index;	// only the index bits of the tag
+	assign stq_forward_index = stq_forward_tag[$clog2(STQ_SIZE)-1:0];
 
 	// order_failures - bitmask of load queue entries that have
 	// experienced an ordering failure with respect to the store that
@@ -360,14 +364,14 @@ module load_store_unit #(
 		.stq_head(stq_head),
 
 		.load_fired(load_fired),
-		.load_fired_ldq_index(load_fired_ldq_tag[$clog2(LDQ_SIZE)-1:0]),	// TODO: change this
+		.load_fired_ldq_index(load_fired_ldq_index),
 
 		// outputs
 		.kill_mem_req(kill_mem_req),
 		.sleep(load_fired_sleep),
 		.sleep_rob_tag(load_fired_sleep_rob_tag),
 		.forward(forward),
-		.stq_forward_index(stq_forward_tag[$clog2(STQ_SIZE)-1:0])	// TODO change this
+		.stq_forward_index(stq_forward_index)
 	);
 
 	// combinational component

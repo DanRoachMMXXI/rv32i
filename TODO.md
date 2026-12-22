@@ -1,4 +1,15 @@
 # LSU
+- byte/halfword memory addressing
+- misaligned access
+    - RISC-V ISA leaves it open to the Execution Environment Interface (EEI) as to the extent to
+      which they support misaligned accesses.  They do not even need to support misaligned accesses,
+      and can raise an exception.
+    - need to know how I'm handling this in order to know how the byte_masks will be arranged
+        - I am pretty sure the LSU will have to dispatch two memory requests for misaligned requests
+          (specifically that span over a boundary: ex. a word starting at an address that isn't a
+          multiple of 4 will issue multiple requests, but a byte starting at any address is chill)
+        - byte_masks will definitely be tied to memory accesses, not necessarily load instructions,
+          so if a load requires two memory accesses, then it will store two byte_masks
 - partial forwarding
     - probably implement the new logic before removing the old logic
         - add a new ldq_forwarded_bytes field to the load queue
@@ -23,6 +34,19 @@
   think because I planned on having the cache broadcast the fetched value directly to the CDB, which
   I am not planning on doing now.
 
+the plan:
+1. No misaligned access for now, implement byte and aligned halfword addressing
+2. Partial forwarding is still relevant, as a story byte/halfword instruction could partially
+   overwrite a load halfword/word respectively.
+   - First take the approach of no partial forwarding and just wait for the store to commit
+3. LSU to broadcast load results to the CDB.  This is where byte_masks will mask out the excess
+   data, and the byte offset from the address will route the byte(s) to the least significant
+   position of the value that gets broadcast to the CDB.
+This plan is centered around producing an ISA-compliant (I think) LSU as quickly as possible and
+with as little excess hardware as possible, which makes it more realistic to run on the FPGA.
 
 # cache
 - miss folding and miss target (or secondary miss) tracking in the MSHR
+
+# FPGA
+- interface cache with MIG interface via src/cache/axi_bridge

@@ -14,6 +14,8 @@ module store_queue #(parameter XLEN=32, parameter ROB_TAG_WIDTH, parameter STQ_S
 
 	// rob_tag_in: the ROB tag of the store instruction being allocated
 	input logic [ROB_TAG_WIDTH-1:0]			rob_tag_in,
+	// byte_mask_in: mask indicating which bytes are to be written to memory
+	input logic [3:0]				byte_mask_in,
 	// store_data_in: the data to be written to memory, if valid
 	input logic [XLEN-1:0]				store_data_in,
 	// store_data_in_valid: boolean to determine whether store_data_in is valid
@@ -60,6 +62,7 @@ module store_queue #(parameter XLEN=32, parameter ROB_TAG_WIDTH, parameter STQ_S
 	output logic [STQ_SIZE-1:0]			stq_executed,
 	output logic [STQ_SIZE-1:0]			stq_succeeded,
 	output logic [STQ_SIZE-1:0][ROB_TAG_WIDTH-1:0]	stq_rob_tag,
+	output logic [STQ_SIZE-1:0]			stq_byte_mask,
 
 	// status bits rotated such that the head is at index 0
 	// useful for modules that select the youngest or oldest entries that
@@ -105,6 +108,7 @@ module store_queue #(parameter XLEN=32, parameter ROB_TAG_WIDTH, parameter STQ_S
 					if (alloc_stq_entry && !flush && i[STQ_INDEX_WIDTH-1:0] == tail_index) begin
 						stq_valid[i] <= 1;
 						stq_rob_tag[i] <= rob_tag_in;
+						stq_byte_mask[i] <= byte_mask_in;
 
 						// if the data to store is already available, store
 						// it in the queue
@@ -176,5 +180,6 @@ module store_queue #(parameter XLEN=32, parameter ROB_TAG_WIDTH, parameter STQ_S
 		stq_executed[index] <= 0;
 		stq_succeeded[index] <= 0;
 		stq_rob_tag[index] <= 0;
+		stq_byte_mask[index] <= 0;
 	endfunction
 endmodule

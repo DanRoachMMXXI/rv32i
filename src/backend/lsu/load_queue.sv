@@ -32,6 +32,7 @@ module load_queue #(
 	input logic			alloc_ldq_entry,
 	input logic [ROB_TAG_WIDTH-1:0]	rob_tag_in,
 	input logic [STQ_SIZE-1:0]	store_mask,
+	input logic [3:0]		byte_mask_in,
 
 	// signals to store addresses from an AGU
 	input logic			agu_address_valid,
@@ -119,6 +120,7 @@ module load_queue #(
 	output logic [LDQ_SIZE-1:0]				ldq_forwarded,
 	output logic [LDQ_SIZE-1:0][STQ_TAG_WIDTH-1:0]		ldq_forward_stq_tag,
 	output logic [LDQ_SIZE-1:0][ROB_TAG_WIDTH-1:0]		ldq_rob_tag,
+	output logic [LDQ_SIZE-1:0][3:0]			ldq_byte_mask,
 
 	// status bits rotated such that the head is at index 0
 	// useful for modules that select the youngest or oldest entries that
@@ -169,6 +171,8 @@ module load_queue #(
 						ldq_valid[i] <= 1;
 						ldq_rob_tag[i] <= rob_tag_in;
 						ldq_store_mask[i] <= store_mask;
+						ldq_byte_mask[i] <= byte_mask_in;
+
 						tail <= tail + 1;
 					end
 
@@ -268,5 +272,6 @@ module load_queue #(
 		ldq_forwarded[index] <= 0;
 		ldq_forward_stq_tag[index] <= 0;
 		ldq_rob_tag[index] <= 0;
+		ldq_byte_mask[index] <= 0;
 	endfunction
 endmodule

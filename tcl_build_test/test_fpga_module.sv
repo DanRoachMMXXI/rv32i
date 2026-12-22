@@ -115,4 +115,12 @@ module test_fpga_module #(parameter N=4) (
 
 // End of xpm_memory_spram_inst instantiation
 
+	// SDPRAM test
+	// Note: MEMORY_PRIMITIVE type and read latency
+	// use of block ram requires latency >= 1. 1 causes use of a memory
+	// latch, 2 causes use of an output register.  Need to see exactly
+	// what that looks/behaves like.
+	// For distributed memory, a latency of 0 can be used which implies
+	// combinatorial read.
+
 endmodule

@@ -10,7 +10,7 @@ module alu_tb_top;
 	alu #(.XLEN(32)) _alu(
 		.a(virt_alu_if.a),
 		.b(virt_alu_if.b),
-		.op(virt_alu_if.op),
+		.funct3(virt_alu_if.op),
 		.sign(virt_alu_if.sign),
 		.result(virt_alu_if.result),
 		.zero(virt_alu_if.zero)

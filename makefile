@@ -18,8 +18,14 @@ GCC = riscv32-unknown-elf-gcc -nostdlib -T test/programs/linker.ld test/programs
 OBJCOPY = riscv32-unknown-elf-objcopy -O verilog
 OBJDUMP = riscv32-unknown-elf-objdump -d
 
-uvm:
-	$(VLOG) $(UVM_INCDIR) $(UVM_SRC)/uvm_pkg.sv
+# Vivado
+SYSTEM_LIBRARY_PATH = /usr/lib/x86_64-linux-gnu/
+XPM_LIB = -L xpm
+UVM_LIB = -L uvm
+XVLOG = xvlog --sv
+XELAB = LIBRARY_PATH=$(SYSTEM_LIBRARY_PATH) xelab # -mt off -v 1
+XSIM = xsim
+# make sure to use -R to run the sim to completion
 
 sc single_cycle:
 	$(VERILATOR) test/single_cycle.sv \
@@ -62,62 +68,23 @@ qs qsort quicksort:
 	$(OBJCOPY) test/programs/quicksort/quicksort.elf test/programs/quicksort/quicksort.vh
 	$(OBJDUMP) test/programs/quicksort/quicksort.elf
 
-ALU_TEST_INCDIR = +incdir+./test/alu
+VIVADO_ALU_TEST_INCDIR = -i test/alu
 alu:
-	vlib work
+	$(XVLOG) $(UVM_LIB) $(VIVADO_ALU_TEST_INCDIR) src/backend/alu/alu.sv test/alu/alu_if.sv test/alu/alu_pkg.sv test/alu/alu_tb_top.sv
+	$(XELAB) $(UVM_LIB) -s sim_snapshot alu_tb_top
+	$(XSIM) sim_snapshot -R
 
-	# uvm package
-	$(VLOG) $(UVM_INCDIR) $(UVM_SRC)/uvm_pkg.sv
-
-	# DUT and interface
-	$(VLOG) $(UVM_INCDIR) $(ALU_TEST_INCDIR) src/alu.sv test/alu/alu_if.sv
-
-	# ALU UVM package
-	$(VLOG) $(UVM_INCDIR) $(ALU_TEST_INCDIR) test/alu/alu_pkg.sv
-
-	# top level testbench
-	$(VLOG) $(UVM_INCDIR) $(ALU_TEST_INCDIR) test/alu/alu_tb_top.sv
-
-	# run simulation
-	$(VSIM) $(VSIM_ARGS) alu_tb_top
-
-ALU_OPERAND_SELECT_TEST_INCDIR = +incdir+./test/alu_operand_select
+VIVADO_ALU_OPERAND_SELECT_TEST_INCDIR = -i test/alu_operand_select
 alu_op_sel alu_operand_select:
-	vlib work
+	$(XVLOG) $(UVM_LIB) $(VIVADO_ALU_OPERAND_SELECT_TEST_INCDIR) src/common/alu_operand_select.sv test/alu_operand_select/alu_operand_select_if.sv test/alu_operand_select/alu_operand_select_pkg.sv test/alu_operand_select/alu_operand_select_tb_top.sv
+	$(XELAB) $(UVM_LIB) -s sim_snapshot alu_operand_select_tb_top
+	$(XSIM) sim_snapshot -R
 
-	# uvm package
-	$(VLOG) $(UVM_INCDIR) $(UVM_SRC)/uvm_pkg.sv
-
-	# DUT and interface
-	$(VLOG) $(UVM_INCDIR) $(ALU_OPERAND_SELECT_TEST_INCDIR) src/alu_operand_select.sv test/alu_operand_select/alu_operand_select_if.sv
-
-	# ALU_OPERAND_SELECT UVM package
-	$(VLOG) $(UVM_INCDIR) $(ALU_OPERAND_SELECT_TEST_INCDIR) test/alu_operand_select/alu_operand_select_pkg.sv
-
-	# top level testbench
-	$(VLOG) $(UVM_INCDIR) $(ALU_OPERAND_SELECT_TEST_INCDIR) test/alu_operand_select/alu_operand_select_tb_top.sv
-
-	# run simulation
-	$(VSIM) $(VSIM_ARGS) alu_operand_select_tb_top
-
-BRANCH_EVALUATOR_TEST_INCDIR = +incdir+./test/branch_evaluator
+VIVADO_BRANCH_EVALUATOR_TEST_INCDIR = -i test/branch_evaluator
 be branch_evaluator:
-	vlib work
-
-	# uvm package
-	$(VLOG) $(UVM_INCDIR) $(UVM_SRC)/uvm_pkg.sv
-
-	# DUT and interface
-	$(VLOG) $(UVM_INCDIR) $(BRANCH_EVALUATOR_TEST_INCDIR) src/branch_evaluator.sv test/branch_evaluator/branch_evaluator_if.sv
-
-	# BRANCH_EVALUATOR UVM package
-	$(VLOG) $(UVM_INCDIR) $(BRANCH_EVALUATOR_TEST_INCDIR) test/branch_evaluator/branch_evaluator_pkg.sv
-
-	# top level testbench
-	$(VLOG) $(UVM_INCDIR) $(BRANCH_EVALUATOR_TEST_INCDIR) test/branch_evaluator/branch_evaluator_tb_top.sv
-
-	# run simulation
-	$(VSIM) $(VSIM_ARGS) branch_evaluator_tb_top
+	$(XVLOG) $(UVM_LIB) $(VIVADO_ALU_TEST_INCDIR) src/backend/branch/branch_evaluator.sv test/branch_evaluator/branch_evaluator_if.sv test/branch_evaluator/branch_evaluator_pkg.sv test/branch_evaluator/branch_evaluator_tb_top.sv
+	$(XELAB) $(UVM_LIB) -s sim_snapshot branch_evaluator_tb_top
+	$(XSIM) sim_snapshot -R
 
 BRANCH_PREDICTOR_TEST_INCDIR = +incdir+./test/branch_predictor
 bp branch_predictor:
@@ -246,3 +213,4 @@ cache:
 clean:
 	rm -rf work transcript *.log *.wlf
 	rm -rf obj_dir
+	rm -rf xsim.dir xvlog.*
